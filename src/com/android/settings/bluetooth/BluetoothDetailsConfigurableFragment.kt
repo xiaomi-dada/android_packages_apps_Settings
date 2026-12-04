@@ -199,13 +199,15 @@ abstract class BluetoothDetailsConfigurableFragment :
         pageLayout.traverse { parent, settingItem ->
             if (settingItem is DeviceSettingConfigNodeModel.Item.BuiltinItem) {
                 findPreference<Preference>(settingItem.preferenceKey)?.let { pref ->
+                    // Don't let the layout provider hide profile toggles. Google's Fast Pair
+                    // service hides phone calls, media audio and HD audio for audio devices and
+                    // offers no other place to control them, so they could not be changed.
                     if (
                         settingItem
-                            is DeviceSettingConfigNodeModel.Item.BuiltinItem.BluetoothProfilesItem
+                            is DeviceSettingConfigNodeModel.Item.BuiltinItem.BluetoothProfilesItem &&
+                            settingItem.invisibleProfiles.isNotEmpty()
                     ) {
-                        use(BluetoothDetailsProfilesController::class.java)?.run {
-                            setInvisibleProfiles(settingItem.invisibleProfiles)
-                        }
+                        Log.i(TAG, "Ignoring invisible profiles ${settingItem.invisibleProfiles}")
                     }
                     logItemShown(pref.key, pref.isVisible)
                 }
